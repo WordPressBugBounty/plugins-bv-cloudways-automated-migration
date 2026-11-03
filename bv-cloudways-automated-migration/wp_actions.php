@@ -43,6 +43,7 @@ if (!class_exists('CWSWPAction')) :
 			##CLEARDYNSYNCCONFIG##
 			##CLEARCACHECONFIG##
 			do_action('cws_clear_bv_services_config');
+			##CLEARACTLOGCONFIG##
 			##CLEAR_WP_2FA_CONFIG##
 			##REMOVE_BV_PRELOAD_ACTION##
 			##CLEAR_PHP_ERROR_CONFIG##

@@ -5,7 +5,7 @@ Plugin URI: https://www.cloudways.com
 Description: The easiest way to migrate your site to cloudways
 Author: Cloudways
 Author URI: https://www.cloudways.com
-Version: 6.72
+Version: 6.82
 Network: True
 License: GPLv2 or later
 License URI: [http://www.gnu.org/licenses/gpl-2.0.html](http://www.gnu.org/licenses/gpl-2.0.html)
@@ -73,6 +73,9 @@ if (defined('WP_CLI') && WP_CLI) {
 		WP_CLI::add_command("bv-cloudways-migration", $wp_cli);
 }
 
+require_once dirname( __FILE__ ) . '/rest_api.php';
+$rest_api = new CWSRestAPI($bvinfo, $bvsiteinfo);
+
 
 if (is_admin()) {
 	require_once dirname( __FILE__ ) . '/wp_admin.php';
@@ -101,8 +104,8 @@ if ((array_key_exists('bvreqmerge', $_POST)) || (array_key_exists('bvreqmerge', 
 
 ##REMOVE_BV_PRELOAD_MODULE##
 ##PHP_ERROR_MONITORING_MODULE##
+##ACTLOGMODULE##
 if ($bvinfo->hasValidDBVersion()) {
-	##ACTLOGMODULE##
 	##MAINTENANCEMODULE##
 }
 
