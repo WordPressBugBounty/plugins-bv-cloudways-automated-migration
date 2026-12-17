@@ -11,7 +11,7 @@ class CWSMiscCallback extends CWSCallbackBase {
 	public $bvapi;
 	public $db;
 
-	const MISC_WING_VERSION = 1.4;
+	const MISC_WING_VERSION = 1.6;
 
 	public function __construct($callback_handler) {
 		$this->settings = $callback_handler->settings;
@@ -111,7 +111,7 @@ class CWSMiscCallback extends CWSCallbackBase {
 		case "pngbv":
 			$info = array();
 			$this->siteinfo->basic($info);
-			$this->bvapi->pingbv('/bvapi/pingbv', $info);
+			$this->bvapi->pingbv('info', 'pingbv', $info);
 			$resp = array("status" => true);
 			break;
 		case "enablebadge":

@@ -147,24 +147,27 @@ if (!class_exists('CWSAccount')) :
 			$settings->updateOption('bvActivateTime', time());
 		}
 
-		public function authenticatedUrl($method) {
+		// The server rebuilds the signed string, so the query must stay sorted and
+		// RFC 3986 encoded. $extra must be flat strings; $body is the body as sent.
+		public function signedParams($wing, $method, $extra = array(), $body = '') {
 			$bvinfo = new CWSInfo($this->settings);
-			$qstr = http_build_query($this->newAuthParams($bvinfo->version));
-			return $bvinfo->appUrl().$method."?".$qstr;
+			$params = array_merge($extra, array(
+				'bvTime' => strval(time()),
+				'bvPublic' => $this->public,
+				'bvVersion' => $bvinfo->version,
+				'plugname' => $bvinfo->plugname,
+			));
+			ksort($params, SORT_STRING);
+			$query = http_build_query($params, '', '&', PHP_QUERY_RFC3986);
+			$canonical = implode("\n", array($wing, $method, hash('sha256', $query), hash('sha256', $body)));
+			$params['sig'] = hash_hmac('sha256', $canonical, $this->secret);
+			return $params;
 		}
 
-		public function newAuthParams($version) {
+		public function signedApiUrl($wing, $method, $extra = array(), $body = '') {
 			$bvinfo = new CWSInfo($this->settings);
-			$args = array();
-			$time = time();
-			$sig = sha1($this->public.$this->secret.$time.$version);
-			$args['sig'] = $sig;
-			$args['bvTime'] = $time;
-			$args['bvPublic'] = $this->public;
-			$args['bvVersion'] = $version;
-			$args['sha1'] = '1';
-			$args['plugname'] = $bvinfo->plugname;
-			return $args;
+			$params = $this->signedParams($wing, $method, $extra, $body);
+			return rtrim($bvinfo->appUrl(), '/').'/plugin/api/'.$wing.'/'.$method."?".http_build_query($params, '', '&');
 		}
 
 		public static function addAccount($settings, $public, $secret) {

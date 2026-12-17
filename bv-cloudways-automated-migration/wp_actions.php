@@ -23,7 +23,7 @@ if (!class_exists('CWSWPAction')) :
 				/* This informs the server about the activation */
 				$info = array();
 				$this->siteinfo->basic($info);
-				$this->bvapi->pingbv('/bvapi/activate', $info);
+				$this->bvapi->pingbv('info', 'activate', $info);
 			} else {
 				CWSAccount::setup($this->settings);
 			}
@@ -35,7 +35,7 @@ if (!class_exists('CWSWPAction')) :
 			##DISABLECACHE##
 			$this->process_deactivation_feedback($info);
 
-			$this->bvapi->pingbv('/bvapi/deactivate', $info);
+			$this->bvapi->pingbv('info', 'deactivate', $info);
 		}
 
 		public static function uninstall() {
@@ -43,6 +43,7 @@ if (!class_exists('CWSWPAction')) :
 			##CLEARDYNSYNCCONFIG##
 			##CLEARCACHECONFIG##
 			do_action('cws_clear_bv_services_config');
+			
 			##CLEARACTLOGCONFIG##
 			##CLEAR_WP_2FA_CONFIG##
 			##REMOVE_BV_PRELOAD_ACTION##
@@ -52,6 +53,8 @@ if (!class_exists('CWSWPAction')) :
 		public function clear_bv_services_config() {
 			$this->settings->deleteOption($this->bvinfo->services_option_name);
 		}
+
+		
 
 		##CLEAR_WP_2FA_CONFIG_FUNCTION##
 
@@ -63,6 +66,25 @@ if (!class_exists('CWSWPAction')) :
 				echo '<div style="max-width:150px;min-height:70px;margin:0 auto;text-align:center;position:relative;">
 					<a href='.esc_url($bvfooter['badgeurl']).' target="_blank" ><img src="'.esc_url(plugins_url($bvfooter['badgeimg'], __FILE__)).'" alt="'.esc_attr($bvfooter['badgealt']).'" /></a></div>';
 			}
+		}
+
+		public function enqueueBrokenLinkHighlight() {
+			// Read-only visual aid: this flag grants no access and executes no callback.
+			if (!in_array('cws', array('bv', 'mc', 'wpr'), true) ||
+				CWSHelper::getRawParam('GET', 'bv-blc') !== '1' || is_admin() || is_feed() || (function_exists('is_embed') && is_embed())) {
+				return;
+			}
+
+			// A cache that drops unknown query parameters from its key must not store this
+			// page and serve the overlay to every visitor.
+			if (!headers_sent()) {
+				header('Cache-Control: no-store, max-age=0');
+			}
+			// The selection travels in the URL fragment, which browsers never send. This
+			// request carries no input, so there is nothing here to read, decode or echo.
+			// Share handles across plugin families so only one helper is loaded.
+			wp_enqueue_style('blogvault-blc-highlight', plugins_url('broken_link_checker/highlight.css', __FILE__), array(), '1.3.1');
+			wp_enqueue_script('blogvault-blc-highlight', plugins_url('broken_link_checker/highlight.js', __FILE__), array(), '1.3.1', true);
 		}
 
 		private function process_deactivation_feedback(&$info) {

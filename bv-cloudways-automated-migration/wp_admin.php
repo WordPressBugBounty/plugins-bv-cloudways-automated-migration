@@ -51,7 +51,7 @@ class CWSWPAdmin {
 		if (!is_array($brand) || (!array_key_exists('hide', $brand) && !array_key_exists('hide_from_menu', $brand))) {
 			$bname = $this->bvinfo->getBrandName();
 			$icon = $this->bvinfo->getBrandIcon();
-			add_menu_page($bname, $bname, 'manage_options', $this->bvinfo->plugname,
+			add_menu_page($bname, $bname, $this->requiredCapability(), $this->bvinfo->plugname,
 					array($this, 'adminPage'), plugins_url($icon,  __FILE__ ));
 		}
 	}
@@ -130,8 +130,12 @@ class CWSWPAdmin {
 		return $this->bvinfo->getConnectionKey();
 	}
 
+	private function requiredCapability() {
+		return is_multisite() ? 'manage_network_options' : 'manage_options';
+	}
+
 	public function ajaxConnectionKey() {
-		if (!current_user_can('manage_options')) {
+		if (!current_user_can($this->requiredCapability())) {
 			wp_send_json_error(array('message' => 'Unauthorized'), 403);
 		}
 
@@ -147,7 +151,7 @@ class CWSWPAdmin {
 			return;
 		}
 
-		if (!current_user_can('manage_options')) {
+		if (!current_user_can($this->requiredCapability())) {
 			wp_die(esc_html('You do not have permission to refresh the connection key.'));
 		}
 

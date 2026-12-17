@@ -169,12 +169,32 @@ if (!class_exists('CWSCallbackHandler')) :
 				require_once dirname( __FILE__ ) . '/wings/security.php';
 				$module = new CWSSecurityCallback($this);
 				break;
+			case 'links':
+				// Only the BlogVault, MalCare and WP Remote plugins carry this wing; the rest answer Bad Command.
+				$links_wing = dirname( __FILE__ ) . '/wings/links.php';
+				if (!file_exists($links_wing)) {
+					$module = null;
+					break;
+				}
+				require_once $links_wing;
+				$module = new CWSLinksCallback($this);
+				break;
+			case 'frmtst':
+				// Only the BlogVault, MalCare and WP Remote plugins carry this wing; the rest answer Bad Command.
+				$form_testing_wing = dirname( __FILE__ ) . '/wings/form_testing.php';
+				if (!file_exists($form_testing_wing)) {
+					$module = null;
+					break;
+				}
+				require_once $form_testing_wing;
+				$module = new CWSFormTestingCallback($this);
+				break;
 			default:
 				require_once dirname( __FILE__ ) . '/wings/misc.php';
 				$module = new CWSMiscCallback($this);
 				break;
 			}
-			$resp = $module->process($this->request);
+			$resp = $module ? $module->process($this->request) : false;
 			if ($resp === false) {
 				$resp = array(
 					"statusmsg" => "Bad Command",

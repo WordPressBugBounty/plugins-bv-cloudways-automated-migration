@@ -5,7 +5,7 @@ Plugin URI: https://www.cloudways.com
 Description: The easiest way to migrate your site to cloudways
 Author: Cloudways
 Author URI: https://www.cloudways.com
-Version: 6.82
+Version: 6.86
 Network: True
 License: GPLv2 or later
 License URI: [http://www.gnu.org/licenses/gpl-2.0.html](http://www.gnu.org/licenses/gpl-2.0.html)
@@ -61,7 +61,9 @@ register_deactivation_hook(__FILE__, array($wp_action, 'deactivate'));
 
 
 add_action('wp_footer', array($wp_action, 'footerHandler'), 100);
+
 add_action('cws_clear_bv_services_config', array($wp_action, 'clear_bv_services_config'));
+
 
 ##SOADDUNINSTALLACTION##
 
@@ -144,8 +146,16 @@ if (CWSHelper::getRawParam('REQUEST', 'bvplugname') == "cloudways") {
 				$response->terminate($request->corruptedParamsResp());
 			}
 			$request->params = $params;
+			if (isset($request->pagenow)) {
+				$GLOBALS['pagenow'] = $request->pagenow;
+				if ($request->is_admin_ajax) {
+					$_SERVER['PHP_SELF'] = dirname($_SERVER['PHP_SELF']) . '/' . $request->pagenow;
+				}
+			}
 			$callback_handler = new CWSCallbackHandler($bvdb, $bvsettings, $bvsiteinfo, $request, $account, $response);
-			if ($request->is_aftershutdown) {
+			if ($request->is_update_core_page) {
+				add_action('load-update-core.php', array($callback_handler, 'execute'), PHP_INT_MAX);
+			} else if ($request->is_aftershutdown) {
 				$callback_handler->deferExecutionUntilShutdown();
 			} else if ($request->is_afterload) {
 				add_action('wp_loaded', array($callback_handler, 'execute'));

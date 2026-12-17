@@ -11,7 +11,7 @@ if (!class_exists('CWSInfo')) :
 		public $ip_header_option = 'cwsipheader';
 		public $brand_option = 'cwsbrand';
 		public $wp_lp_whitelabel_option = 'cwsLpWhitelabelConf';
-		public $version = '6.82';
+		public $version = '6.86';
 		public $webpage = 'https://www.cloudways.com';
 		public $appurl = 'https://migrate.blogvault.net';
 		public $slug = 'bv-cloudways-automated-migration/cloudways.php';
@@ -240,11 +240,15 @@ if (!class_exists('CWSInfo')) :
 		}
 
 		public function info() {
-			return array(
+			$info = array(
 				"bvversion" => $this->version,
 				"sha1" => "true",
 				"plugname" => $this->plugname
 			);
+			if (isset($GLOBALS['bv_mu_versions'][$this->plugname])) {
+				$info['mu_version'] = $GLOBALS['bv_mu_versions'][$this->plugname];
+			}
+			return $info;
 		}
 	}
 endif;

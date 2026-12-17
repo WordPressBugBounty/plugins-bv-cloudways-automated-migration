@@ -23,7 +23,8 @@ class CWSRestAPI {
 
   public function checkPermissions() {
     // WordPress authenticates application passwords before this check.
-    if (current_user_can('manage_options')) {
+    $required_capability = is_multisite() ? 'manage_network_options' : 'manage_options';
+    if (current_user_can($required_capability)) {
       return true;
     }
 
